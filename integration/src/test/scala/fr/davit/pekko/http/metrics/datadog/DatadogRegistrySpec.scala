@@ -44,6 +44,7 @@ class DatadogRegistrySpec
     val client   = new NonBlockingStatsDClientBuilder()
       .hostname("localhost")
       .port(port)
+      .originDetectionEnabled(false)
       .build()
     val registry = DatadogRegistry(client)
     try {

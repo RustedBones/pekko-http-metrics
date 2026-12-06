@@ -27,19 +27,19 @@ val scala213     = "2.13.16"
 val defaultScala = scala3
 
 // github actions
+val java25      = JavaSpec.temurin("25")
 val java21      = JavaSpec.temurin("21")
 val java17      = JavaSpec.temurin("17")
-val java11      = JavaSpec.temurin("11")
-val defaultJava = java21
+val defaultJava = java25
 
 ThisBuild / scalaVersion                 := defaultScala
 ThisBuild / crossScalaVersions           := Seq(scala3, scala213)
 ThisBuild / githubWorkflowTargetBranches := Seq("main")
-ThisBuild / githubWorkflowJavaVersions   := Seq(java21, java17, java11)
+ThisBuild / githubWorkflowJavaVersions   := Seq(java25, java21, java17)
 
 // build
 ThisBuild / tlFatalWarnings := true
-ThisBuild / tlJdkRelease    := Some(8)
+ThisBuild / tlJdkRelease    := Some(17)
 
 // mima
 ThisBuild / mimaBinaryIssueFilters ++= Seq(

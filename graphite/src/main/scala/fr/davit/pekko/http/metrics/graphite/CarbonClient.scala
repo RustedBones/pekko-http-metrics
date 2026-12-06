@@ -27,7 +27,7 @@ import org.apache.pekko.util.ByteString
 import fr.davit.pekko.http.metrics.core.Dimension
 
 import scala.concurrent.Await
-import scala.concurrent.duration.{Duration, _}
+import scala.concurrent.duration.{Duration, *}
 
 object CarbonClient {
 

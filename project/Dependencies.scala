@@ -12,7 +12,7 @@ object Dependencies {
     val PekkoHttp    = "2.0.1"
     val Prometheus   = "1.3.8"
     val ScalaLogging = "3.9.5"
-    val ScalaMock    = "7.3.2"
+    val ScalaMock    = "7.6.3"
     val ScalaTest    = "3.2.19"
   }
 
@@ -44,7 +44,7 @@ object Dependencies {
     val PekkoStreamTestkit = "org.apache.pekko"      %% "pekko-stream-testkit"                   % Versions.Pekko        % "test"
     val PekkoTestkit       = "org.apache.pekko"      %% "pekko-testkit"                          % Versions.Pekko        % "test"
     val PrometheusJvm      = "io.prometheus"          % "prometheus-metrics-instrumentation-jvm" % Versions.Prometheus   % "test"
-    val ScalaMock          = "org.scalamock"         %% "scalamock"                              % Versions.ScalaMock    % "test"
+    val ScalaMock          = "org.scalamock"         %% "scalamock-scalatest"                    % Versions.ScalaMock    % "test"
     val ScalaTest          = "org.scalatest"         %% "scalatest"                              % Versions.ScalaTest    % "test"
   }
 }

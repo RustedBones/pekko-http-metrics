@@ -22,12 +22,11 @@ import org.apache.pekko.NotUsed
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.event.Logging
 import org.apache.pekko.stream.scaladsl.{Flow, Keep, RestartFlow, Sink, Source, Tcp}
-import org.apache.pekko.stream.{OverflowStrategy, QueueOfferResult, RestartSettings}
+import org.apache.pekko.stream.{QueueOfferResult, RestartSettings}
 import org.apache.pekko.util.ByteString
 import fr.davit.pekko.http.metrics.core.Dimension
 
-import scala.concurrent.Await
-import scala.concurrent.duration.{Duration, *}
+import scala.concurrent.duration.*
 
 object CarbonClient {
 
@@ -56,7 +55,7 @@ class CarbonClient(host: String, port: Int)(implicit system: ActorSystem) extend
   }
 
   private val queue = Source
-    .queue[ByteString](19, OverflowStrategy.dropHead)
+    .queue[ByteString](19)
     .via(connection)
     .toMat(Sink.ignore)(Keep.left)
     .run()
@@ -68,8 +67,7 @@ class CarbonClient(host: String, port: Int)(implicit system: ActorSystem) extend
       ts: Instant = Instant
         .now(clock)
   ): Unit = {
-    // it's reasonable to block until the message in enqueued
-    Await.result(queue.offer(serialize(name, value, dimensions, ts)), Duration.Inf) match {
+    queue.offer(serialize(name, value, dimensions, ts)) match {
       case QueueOfferResult.Enqueued    => logger.debug("Metric {} enqueued", name)
       case QueueOfferResult.Dropped     => logger.debug("Metric {} dropped", name)
       case QueueOfferResult.Failure(e)  => logger.error(e, s"Failed publishing metric $name")
@@ -77,8 +75,5 @@ class CarbonClient(host: String, port: Int)(implicit system: ActorSystem) extend
     }
   }
 
-  override def close(): Unit = {
-    queue.complete()
-    val _ = Await.result(queue.watchCompletion(), Duration.Inf)
-  }
+  override def close(): Unit = queue.complete()
 }

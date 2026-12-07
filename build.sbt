@@ -103,7 +103,6 @@ lazy val `pekko-http-metrics-dropwizard` = (project in file("dropwizard"))
       Dependencies.Test.PekkoSlf4j,
       Dependencies.Test.PekkoStreamTestkit,
       Dependencies.Test.PekkoTestkit,
-      Dependencies.Test.ScalaCollectionCompat,
       Dependencies.Test.ScalaTest
     )
   )
@@ -121,7 +120,6 @@ lazy val `pekko-http-metrics-dropwizard-v5` = (project in file("dropwizard-v5"))
       Dependencies.Test.PekkoSlf4j,
       Dependencies.Test.PekkoStreamTestkit,
       Dependencies.Test.PekkoTestkit,
-      Dependencies.Test.ScalaCollectionCompat,
       Dependencies.Test.ScalaTest
     )
   )

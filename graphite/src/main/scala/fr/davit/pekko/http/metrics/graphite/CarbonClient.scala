@@ -17,22 +17,18 @@
 package fr.davit.pekko.http.metrics.graphite
 
 import java.time.{Clock, Instant}
-import java.util.concurrent.atomic.AtomicBoolean
 
 import org.apache.pekko.NotUsed
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.event.Logging
 import org.apache.pekko.stream.scaladsl.{Flow, Keep, RestartFlow, Sink, Source, Tcp}
-import org.apache.pekko.stream.{CompletionStrategy, OverflowStrategy, RestartSettings}
+import org.apache.pekko.stream.{QueueOfferResult, RestartSettings}
 import org.apache.pekko.util.ByteString
 import fr.davit.pekko.http.metrics.core.Dimension
 
-import scala.concurrent.Await
-import scala.concurrent.duration.{Duration, *}
+import scala.concurrent.duration.*
 
 object CarbonClient {
-
-  private case object Complete
 
   def apply(host: String, port: Int)(implicit system: ActorSystem): CarbonClient = new CarbonClient(host, port)
 }
@@ -58,17 +54,10 @@ class CarbonClient(host: String, port: Int)(implicit system: ActorSystem) extend
     RestartFlow.withBackoff(settings)(() => Tcp().outgoingConnection(host, port))
   }
 
-  private val closed = new AtomicBoolean(false)
-
-  private val (source, completion) = Source
-    .actorRef[ByteString](
-      completionMatcher = { case CarbonClient.Complete => CompletionStrategy.draining },
-      failureMatcher = PartialFunction.empty,
-      bufferSize = 19,
-      overflowStrategy = OverflowStrategy.dropHead
-    )
+  private val queue = Source
+    .queue[ByteString](19)
     .via(connection)
-    .toMat(Sink.ignore)(Keep.both)
+    .toMat(Sink.ignore)(Keep.left)
     .run()
 
   def publish[T](
@@ -78,14 +67,13 @@ class CarbonClient(host: String, port: Int)(implicit system: ActorSystem) extend
       ts: Instant = Instant
         .now(clock)
   ): Unit = {
-    if (closed.get()) throw new Exception("Failed publishing metric to closed carbon client")
-    // when the buffer is full, the oldest metric is dropped
-    source ! serialize(name, value, dimensions, ts)
-    logger.debug("Metric {} enqueued", name)
+    queue.offer(serialize(name, value, dimensions, ts)) match {
+      case QueueOfferResult.Enqueued    => logger.debug("Metric {} enqueued", name)
+      case QueueOfferResult.Dropped     => logger.debug("Metric {} dropped", name)
+      case QueueOfferResult.Failure(e)  => logger.error(e, s"Failed publishing metric $name")
+      case QueueOfferResult.QueueClosed => throw new Exception("Failed publishing metric to closed carbon client")
+    }
   }
 
-  override def close(): Unit = {
-    if (closed.compareAndSet(false, true)) source ! CarbonClient.Complete
-    val _ = Await.result(completion, Duration.Inf)
-  }
+  override def close(): Unit = queue.complete()
 }

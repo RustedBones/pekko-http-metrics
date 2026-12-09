@@ -10,7 +10,7 @@ object Dependencies {
     val Logback      = "1.5.18"
     val Pekko        = "2.0.0"
     val PekkoHttp    = "2.0.1"
-    val Prometheus   = "1.3.8"
+    val Prometheus   = "1.3.10"
     val ScalaLogging = "3.9.5"
     val ScalaMock    = "7.3.2"
     val ScalaTest    = "3.2.19"

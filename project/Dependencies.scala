@@ -8,7 +8,7 @@ object Dependencies {
     val DropwizardV5 = "5.0.0"
     val Enumeratum   = "1.7.6"
     val Logback      = "1.5.18"
-    val Pekko        = "2.0.0"
+    val Pekko        = "2.1.0"
     val PekkoHttp    = "2.0.1"
     val Prometheus   = "1.3.8"
     val ScalaLogging = "3.9.5"
